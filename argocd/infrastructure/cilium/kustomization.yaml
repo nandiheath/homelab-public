@@ -6,10 +6,9 @@ helmCharts:
     repo: https://helm.cilium.io/
     releaseName: cilium
     namespace: kube-system
-    # Cilium 1.20.0 is an immutable release. Its release notes document
-    # Kubernetes 1.36 updates and publish the image manifest digests below.
-    # https://github.com/cilium/cilium/releases/tag/v1.20.0
-    version: 1.20.0
+    # Pin multi-architecture images from the release and its Envoy chart defaults.
+    # https://github.com/cilium/cilium/releases/tag/v1.20.5
+    version: 1.20.5
     valuesInline:
       # Supplied by the operator's private inventory during bootstrap.
       k8sServiceHost: 192.0.2.11
@@ -17,22 +16,28 @@ helmCharts:
       kubeProxyReplacement: true
       socketLB:
         hostNamespaceOnly: true
+      updateStrategy:
+        rollingUpdate:
+          maxUnavailable: 1
       image:
         repository: quay.io/cilium/cilium
-        tag: v1.20.0
-        digest: sha256:383968cd5e8873f7976fa76aa6196045643558f4cc9518a207b9335cb24a0e93
+        tag: v1.20.5
+        digest: sha256:aa72499f075ad729947ea91b026218aceba24f1a8e4534bf36b8368c7c561526
         useDigest: true
       operator:
         image:
           repository: quay.io/cilium/operator
-          tag: v1.20.0
-          genericDigest: sha256:80744a8cc7c91c2f9e6347629406844eb35d79b30a732c6d41c15b17232a74f3
+          tag: v1.20.5
+          genericDigest: sha256:c6e7de6665aa9701db86c4fe46828a75a0d167afe084a9ffb5bce34b2c4fa8c4
           useDigest: true
       envoy:
+        updateStrategy:
+          rollingUpdate:
+            maxUnavailable: 1
         image:
           repository: quay.io/cilium/cilium-envoy
-          tag: v1.37.5-1782911245-7cffc778c923f68a77954a53b1a98d6b5353f004
-          digest: sha256:583057dd4f7d54cd41efff3c413aa0b148ac201f522e2c3336851fa89c78b039
+          tag: v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359
+          digest: sha256:bdef13043ebaa7b9dcd8e3a86be41080bb5369e017cd759a12daf89e2b8fafe7
           useDigest: true
       # avoid configuration conflicts with istio ambient mode
       # https://docs.cilium.io/en/latest/network/servicemesh/istio/
